@@ -1,0 +1,17 @@
+# Compiled files
+*.exe
+*.o
+*.obj
+*.out
+build/
+__pycache__/
+*.pyc
+
+# Editor and IDE files
+.vscode/
+.idea/
+.vs/
+*.dev
+*.layout
+*.depend
+*.pdb

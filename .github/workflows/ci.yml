@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          path: submission
+          persist-credentials: false
+
+      - name: Check out trusted test baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Test functions directly
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -DTTT_UNIT_TEST \
+            submission/src/main.c trusted/tests/unit_tests.c \
+            -o "$RUNNER_TEMP/ttt_unit"
+          timeout 10s "$RUNNER_TEMP/ttt_unit"
+
+      - name: Test the complete program
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra \
+            submission/src/main.c -o "$RUNNER_TEMP/ttt"
+          python3 trusted/tests/run_tests.py "$RUNNER_TEMP/ttt"

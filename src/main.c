@@ -22,11 +22,15 @@ int is_board_full(const char board[9]);
  * On failure the board must remain unchanged.
  */
 int place_mark(char board[9], int position, char mark) {
-    (void) board;
-    (void) position;
-    (void) mark;
+    if(position<1 || position>9){
+        return 0;
+    }
+    if(board[position-1]!='.'){
+        return 0;
+    }
+    board[position-1]=mark;
+    return 1;
     /* TODO: validate the move, write the mark, and return the result. */
-    return 0;
 }
 
 /*
@@ -34,7 +38,16 @@ int place_mark(char board[9], int position, char mark) {
  * diagonal; returns '\0' otherwise. Only legal, reachable boards matter.
  */
 char check_winner(const char board[9]) {
-    (void) board;
+    static const int l[8][3]={
+    {0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}
+    }
+    int i;
+    for(i=0;i<8;i++){
+        char mark=board[i][0];
+        if((mark=='O' || mark=='X') && board[l[i][1]]==mark && board[l[i][2]]==mark){
+            return mark;
+        }
+    }
     /* TODO: check the three rows, three columns, and two diagonals. */
     return '\0';
 }
@@ -44,7 +57,12 @@ char check_winner(const char board[9]) {
  * This function does not judge a winner.
  */
 int is_board_full(const char board[9]) {
-    (void) board;
+    int i;
+    for(i=0;i<9;i++){
+        if(board[i]=='.'){
+            return 1;
+        }
+    }
     /* TODO: return whether any empty square remains. */
     return 0;
 }
